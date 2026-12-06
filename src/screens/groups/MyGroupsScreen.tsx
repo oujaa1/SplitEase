@@ -7,7 +7,9 @@ import Button from '../../components/Button';
 import Input from '../../components/Input';
 import EmptyState from '../../components/EmptyState';
 import SectionHeader from '../../components/SectionHeader';
+import ErrorMessage from '../../components/ErrorMessage';
 import { useApp } from '../../context/AppContext';
+import { validateGroupForm, validateInviteCode } from '../../utils/validation';
 import { Nav, TabParamList } from '../../navigation/types';
 
 // Screen 2 (Member 1): My Groups
@@ -22,6 +24,7 @@ export default function MyGroupsScreen() {
   const [code, setCode] = useState('');
   const [error, setError] = useState('');
 
+  // Home screen buttons open the right form through a route parameter.
   useEffect(() => {
     if (route.params?.mode) {
       setMode(route.params.mode);
@@ -30,8 +33,9 @@ export default function MyGroupsScreen() {
   }, [route.params]);
 
   const handleCreate = () => {
-    if (!groupName.trim()) {
-      setError('Give your group a name first, like "Dahab Trip".');
+    const problem = validateGroupForm(groupName, memberNames);
+    if (problem) {
+      setError(problem);
       return;
     }
     const group = createGroup(groupName, memberNames.split(','));
@@ -45,6 +49,11 @@ export default function MyGroupsScreen() {
   };
 
   const handleJoin = () => {
+    const problem = validateInviteCode(code);
+    if (problem) {
+      setError(problem);
+      return;
+    }
     const result = joinGroup(code);
     if (!result.ok) {
       setError(result.message);
@@ -74,7 +83,7 @@ export default function MyGroupsScreen() {
             placeholder="Separate names with commas"
             hint="You are added automatically. Friends can also join later with your invitation code."
           />
-          {error ? <Text accessibilityRole="alert" className="mb-3 text-sm font-medium text-danger">{error}</Text> : null}
+          <ErrorMessage message={error} />
           <Button title="Create it" onPress={handleCreate} />
         </Card>
       ) : null}
@@ -82,8 +91,8 @@ export default function MyGroupsScreen() {
       {mode === 'join' ? (
         <Card className="mt-4">
           <Text className="mb-3 text-base font-bold text-ink">Got a code? Jump in 🔑</Text>
-          <Input label="Invitation code" value={code} onChangeText={setCode} placeholder="e.g. SIWA26" autoCapitalize="characters" />
-          {error ? <Text accessibilityRole="alert" className="mb-3 text-sm font-medium text-danger">{error}</Text> : null}
+          <Input label="Invitation code" value={code} onChangeText={setCode} placeholder="e.g. SIWA26" autoCapitalize="characters" maxLength={6} />
+          <ErrorMessage message={error} />
           <Button title="Join group" onPress={handleJoin} />
         </Card>
       ) : null}

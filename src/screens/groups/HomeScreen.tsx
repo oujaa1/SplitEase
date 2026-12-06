@@ -1,5 +1,5 @@
 import React from 'react';
-import { Text, View } from 'react-native';
+import { Alert, Pressable, Text, View } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
 import Screen from '../../components/Screen';
 import Card from '../../components/Card';
@@ -13,9 +13,17 @@ import { Nav } from '../../navigation/types';
 import { balancesForUser, sumBalances } from '../../utils/balances';
 import { formatEGP } from '../../utils/money';
 
+// Screen 1 (Member 1): Home Dashboard
 export default function HomeScreen() {
   const navigation = useNavigation<Nav>();
-  const { currentUserId, userName, myGroups, expenses, settlements } = useApp();
+  const { currentUserId, userName, myGroups, expenses, settlements, resetData } = useApp();
+
+  const confirmReset = () => {
+    Alert.alert('Reset demo data?', 'All your groups, expenses and repayments will be replaced with the demo data.', [
+      { text: 'Cancel', style: 'cancel' },
+      { text: 'Reset', style: 'destructive', onPress: resetData },
+    ]);
+  };
 
   const balances = balancesForUser(myGroups, currentUserId, expenses, settlements);
   const youOwe = sumBalances(balances, 'iOwe');
@@ -88,6 +96,10 @@ export default function HomeScreen() {
           </Card>
         ))
       )}
+
+      <Pressable accessibilityRole="button" onPress={confirmReset} className="mt-6 min-h-10 items-center justify-center">
+        <Text className="text-xs text-muted">Reset demo data</Text>
+      </Pressable>
     </Screen>
   );
 }

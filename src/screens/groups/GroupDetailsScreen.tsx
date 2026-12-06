@@ -14,6 +14,7 @@ import { formatEGP } from '../../utils/money';
 
 type Props = NativeStackScreenProps<RootStackParamList, 'GroupDetails'>;
 
+// Screen 3 (Member 1): Group Details
 export default function GroupDetailsScreen({ route, navigation }: Props) {
   const { groupId } = route.params;
   const { groups, expenses, currentUserId, userName } = useApp();
