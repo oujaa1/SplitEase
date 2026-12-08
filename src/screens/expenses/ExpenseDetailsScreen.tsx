@@ -1,5 +1,5 @@
 import React from 'react';
-import { Text, View } from 'react-native';
+import { Alert, Image, Linking, Text, View } from 'react-native';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import Screen from '../../components/Screen';
 import Card from '../../components/Card';
@@ -9,6 +9,7 @@ import EmptyState from '../../components/EmptyState';
 import SectionHeader from '../../components/SectionHeader';
 import { useApp } from '../../context/AppContext';
 import { RootStackParamList } from '../../navigation/types';
+import { googleMapsLink, hasGoogleKey, staticMapUrl } from '../../services/googleMaps';
 import { CATEGORY_EMOJI } from '../../types';
 import { formatEGP } from '../../utils/money';
 
@@ -23,8 +24,9 @@ function InfoRow({ label, value }: { label: string; value: string }) {
   );
 }
 
+// Screen 5 (Member 2): Expense Details
 export default function ExpenseDetailsScreen({ route, navigation }: Props) {
-  const { expenses, groups, userName } = useApp();
+  const { expenses, groups, userName, deleteExpense } = useApp();
   const expense = expenses.find((e) => e.id === route.params.expenseId);
   const group = expense ? groups.find((g) => g.id === expense.groupId) : undefined;
 
@@ -35,6 +37,29 @@ export default function ExpenseDetailsScreen({ route, navigation }: Props) {
       </Screen>
     );
   }
+
+  const openInGoogleMaps = async () => {
+    if (!expense.place) return;
+    try {
+      await Linking.openURL(googleMapsLink(expense.place.latitude, expense.place.longitude));
+    } catch (error) {
+      Alert.alert('Could not open Google Maps', 'Please try again later.');
+    }
+  };
+
+  const confirmDelete = () => {
+    Alert.alert('Delete this expense?', 'Balances will be recalculated. This cannot be undone.', [
+      { text: 'Cancel', style: 'cancel' },
+      {
+        text: 'Delete',
+        style: 'destructive',
+        onPress: () => {
+          deleteExpense(expense.id);
+          navigation.goBack();
+        },
+      },
+    ]);
+  };
 
   return (
     <Screen>
@@ -62,10 +87,37 @@ export default function ExpenseDetailsScreen({ route, navigation }: Props) {
         ))}
       </Card>
 
+      {expense.place ? (
+        <>
+          <SectionHeader title="📍 Place" />
+          <Card>
+            {hasGoogleKey() ? (
+              <Image
+                source={{ uri: staticMapUrl(expense.place.latitude, expense.place.longitude) }}
+                className="mb-3 h-40 w-full rounded-2xl bg-primary-soft"
+                accessibilityLabel={`Map of ${expense.place.address}`}
+              />
+            ) : null}
+            <Text className="mb-3 text-sm text-ink">{expense.place.address}</Text>
+            <Button variant="outline" title="🗺️ Open in Google Maps" onPress={openInGoogleMaps} />
+          </Card>
+        </>
+      ) : null}
+
+      {expense.receiptUri ? (
+        <>
+          <SectionHeader title="🧾 Receipt" />
+          <Card>
+            <Image source={{ uri: expense.receiptUri }} className="h-72 w-full rounded-2xl" resizeMode="contain" accessibilityLabel="Receipt photo" />
+          </Card>
+        </>
+      ) : null}
+
       <Button title="✏️ Edit expense" onPress={() => navigation.navigate('EditExpense', { expenseId: expense.id })} />
       {group ? (
         <Button className="mt-3" variant="outline" title="Open group" onPress={() => navigation.navigate('GroupDetails', { groupId: group.id })} />
       ) : null}
+      <Button className="mt-3" variant="outline" title="🗑️ Delete expense" onPress={confirmDelete} />
     </Screen>
   );
 }

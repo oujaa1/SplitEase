@@ -9,6 +9,7 @@ import { formatEGP } from '../../utils/money';
 
 type Props = NativeStackScreenProps<RootStackParamList, 'AddExpense'>;
 
+// Screen 4 (Member 2): Add Expense
 export default function AddExpenseScreen({ route, navigation }: Props) {
   const { addExpense } = useApp();
   return (

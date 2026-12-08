@@ -9,6 +9,7 @@ import { RootStackParamList } from '../../navigation/types';
 
 type Props = NativeStackScreenProps<RootStackParamList, 'EditExpense'>;
 
+// Screen 6 (Member 2): Edit Expense
 export default function EditExpenseScreen({ route, navigation }: Props) {
   const { expenses, updateExpense } = useApp();
   const expense = expenses.find((e) => e.id === route.params.expenseId);
